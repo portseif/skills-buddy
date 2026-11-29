@@ -9,7 +9,7 @@ options:
 packages:
   BlissUI:
     url: https://github.com/portseif/bliss-ui.git
-    from: 2.0.0
+    from: 2.5.0
 
 settings:
   base:

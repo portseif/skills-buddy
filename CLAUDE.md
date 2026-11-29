@@ -8,7 +8,7 @@ Guidance for Claude Code working on **Skills Buddy**, a native macOS SwiftUI app
 - **Test:** the same command with `test`. Tests use Swift Testing (`import Testing`, `@testable import Skills_Buddy`).
 - **XcodeGen:** the project is generated from `project.yml`. Run `xcodegen generate` after adding or removing a file and commit the regenerated `project.pbxproj`.
 - **Swift settings** match BlissUI: Swift 5 mode, `MainActor` default isolation, approachable concurrency. Services are `nonisolated struct`s; off-main work is `@concurrent`, calls `warnIfOnMainThread`, and uses `runOffMain` / `concurrentMap` from `Services/OffMainThread.swift`.
-- **BlissUI** comes from GitHub (`from: 2.0.0` in `project.yml`, the exact version pinned in `Package.resolved`). To work on both at once, add the local checkout with File › Add Package Dependencies › Add Local….
+- **BlissUI** comes from GitHub (`from: 2.5.0` in `project.yml`, the exact version pinned in `Package.resolved`). To work on both at once, add the local checkout with File › Add Package Dependencies › Add Local….
 
 ## Releasing
 
