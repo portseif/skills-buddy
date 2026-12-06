@@ -60,6 +60,10 @@ final class SkillLibrary {
     var errorMessage: String?
     /// The `--agent` keys the CLI last installed to.
     private(set) var lastSelectedAgentKeys: [String] = []
+    /// The agents the Install sheet last installed for: its default next time,
+    /// ahead of the CLI's own last pick.
+    private(set) var savedInstallAgentKeys: [String] = []
+    static let installAgentKeysKey = "skillsBuddy.install.agentKeys"
     /// When each skill was last used in Claude Code, keyed as it names them
     /// (`humanizer`, `figma:figma-use`). Empty until the first read finishes.
     private(set) var lastUseDates: [String: Date] = [:]
@@ -72,6 +76,7 @@ final class SkillLibrary {
 
     init(homeDirectoryURL: URL = FileManager.default.homeDirectoryForCurrentUser) {
         self.homeDirectoryURL = homeDirectoryURL
+        self.savedInstallAgentKeys = UserDefaults.standard.stringArray(forKey: Self.installAgentKeysKey) ?? []
     }
 
     /// A library pre-filled for previews; never touches disk.
@@ -116,18 +121,35 @@ final class SkillLibrary {
     }
 
     /// Agents worth offering in the Install sheet: those with skills, plus the
-    /// ones the CLI last installed to.
+    /// ones the sheet and the CLI last installed to.
     var installableAgents: [AgentDefinition] {
         let fromSkills = Set(skills.flatMap { $0.agents.map(\.displayName) }).compactMap(AgentRegistry.definition(displayName:))
-        let fromLastInstall = lastSelectedAgentKeys.compactMap(AgentRegistry.definition(key:))
+        let fromLastInstall = (savedInstallAgentKeys + lastSelectedAgentKeys).compactMap(AgentRegistry.definition(key:))
         return Array(Set(fromSkills + fromLastInstall)).sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
     }
 
-    /// The CLI's last pick, or every installable agent when there isn't one.
+    /// What the Install sheet starts with.
     var defaultInstallAgentKeys: Set<String> {
-        let available = Set(installableAgents.map(\.key))
-        let lastPick = Set(lastSelectedAgentKeys).intersection(available)
-        return lastPick.isEmpty ? available : lastPick
+        Self.defaultInstallAgentKeys(saved: savedInstallAgentKeys, lastCLIPick: lastSelectedAgentKeys, among: installableAgents)
+    }
+
+    /// The sheet's last pick, else the CLI's, else every agent, with the agents
+    /// that share a folder with a picked one.
+    nonisolated static func defaultInstallAgentKeys(saved: [String], lastCLIPick: [String], among agents: [AgentDefinition]) -> Set<String> {
+        let available = Set(agents.map(\.key))
+        let savedPick = Set(saved).intersection(available)
+        let cliPick = Set(lastCLIPick).intersection(available)
+        let pick = !savedPick.isEmpty ? savedPick : !cliPick.isEmpty ? cliPick : available
+        return withFolderMates(pick, among: agents)
+    }
+
+    /// `keys` plus every agent in `agents` that reads the same skills folder as
+    /// one of them. Installing for one puts the skill in front of all of them,
+    /// so the Install sheet picks them together.
+    nonisolated static func withFolderMates(_ keys: Set<String>, among agents: [AgentDefinition]) -> Set<String> {
+        let pickedFolders = Set(agents.filter { keys.contains($0.key) }.compactMap(\.globalSkillsPath))
+        let folderMates = agents.filter { agent in agent.globalSkillsPath.map(pickedFolders.contains) ?? false }
+        return keys.union(folderMates.map(\.key))
     }
 
     /// Agents in the library that read the same skills folder as `agentName`
@@ -363,12 +385,16 @@ final class SkillLibrary {
         skills.contains { $0.sourceKind != .plugin && !$0.agents.isEmpty && ($0.displayName.caseInsensitiveCompare(name) == .orderedSame || $0.folderName.caseInsensitiveCompare(name) == .orderedSame) }
     }
 
+    /// Installs from the Install sheet. On success the agents become the
+    /// sheet's default for the next install.
     @discardableResult
     func install(source: String, skillNames: [String], agentKeys: [String]) async -> Bool {
         let succeeded = await runOperation("Installing \(skillNames.joined(separator: ", "))") { environment, onOutput in
             try await SkillsCLI(environment: environment).install(source: source, skillNames: skillNames, agentKeys: agentKeys, onOutput: onOutput)
         }
         if succeeded {
+            savedInstallAgentKeys = agentKeys.sorted()
+            UserDefaults.standard.set(savedInstallAgentKeys, forKey: Self.installAgentKeysKey)
             ToastService.shared.showSuccess(title: "Installed", message: skillNames.joined(separator: ", "))
         }
         await refresh()

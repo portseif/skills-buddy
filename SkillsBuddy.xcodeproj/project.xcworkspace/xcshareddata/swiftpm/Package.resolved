@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/portseif/bliss-ui.git",
       "state" : {
-        "revision" : "147cce925ec8af95356b206f38fd84f368a06eb3",
-        "version" : "2.5.0"
+        "revision" : "66c30c7da02e955c450d9048853f29b65968e4e9",
+        "version" : "2.7.2"
       }
     }
   ],

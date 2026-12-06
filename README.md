@@ -36,7 +36,7 @@ Grab the disk image from the [latest release](https://github.com/portseif/skills
 
 ## Building
 
-BlissUI comes in as a Swift package from GitHub (`from: "2.5.0"`), so Xcode fetches it on the first build:
+BlissUI comes in as a Swift package from GitHub (`from: "2.7.2"`), so Xcode fetches it on the first build:
 
 ```bash
 git clone https://github.com/portseif/skills-buddy.git
@@ -52,7 +52,7 @@ xcodebuild -project SkillsBuddy.xcodeproj -scheme SkillsBuddy -configuration Deb
 
 The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen) — run `xcodegen generate` after adding or removing files.
 
-To work on BlissUI at the same time, add your checkout with **File › Add Package Dependencies › Add Local…** — a local package overrides the 2.5.0 release until you remove it (or `xcodegen generate` does).
+To work on BlissUI at the same time, add your checkout with **File › Add Package Dependencies › Add Local…** — a local package overrides the 2.7.2 release until you remove it (or `xcodegen generate` does).
 
 To ship a release, bump `MARKETING_VERSION` in `project.yml`, run `xcodegen generate`, commit and push, then run `scripts/release.sh notes.md`. It builds for Apple silicon and Intel, signs with your Developer ID, notarizes and staples the app, packs it in a zip and a disk image (signed, notarized and stapled too), and publishes both as a GitHub release tagged with the version — leave out the notes file to get a draft you finish on GitHub, or pass `--no-publish` to stop before GitHub. It needs a Developer ID Application certificate and a `notarytool` keychain profile (see the top of the script).
 

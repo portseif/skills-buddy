@@ -11,6 +11,7 @@
 		0C0E229A7C47D6BEA653D832 /* SkillFrontmatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F70A2B557D4CCBEF89018B /* SkillFrontmatter.swift */; };
 		0C23D13DB051951B47CEEA3C /* SkillsCLI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A40014D1C86FE2C0C8AFD2D /* SkillsCLI.swift */; };
 		0C953219142CCDF25563BFC1 /* SkillScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFBEFF7257F424BCA2D70F92 /* SkillScanner.swift */; };
+		13CCDC64777F122E7822AB1B /* InstallAgentDefaultsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A654E79D50BBE4C77272D24 /* InstallAgentDefaultsTests.swift */; };
 		156FEE2AEA56FD3F7904BDDA /* SkillLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5617B0DF270CC84E83DB6381 /* SkillLibrary.swift */; };
 		1E0A69ADB6F81E888308822D /* SkillsBuddyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CDB4CDF8F2A7AD567B0C8E1 /* SkillsBuddyApp.swift */; };
 		20B5B350B144804D61DCB4C2 /* SkillInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10960D0C4BE43F18049DEA96 /* SkillInspector.swift */; };
@@ -98,6 +99,7 @@
 		7FD3EFC17F6D63B3E9E26C12 /* AttachRepositorySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttachRepositorySheet.swift; sourceTree = "<group>"; };
 		81DA022388A3C9FCB96CA864 /* AgentRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentRegistry.swift; sourceTree = "<group>"; };
 		894403ED580AEF79E962F90E /* SkillRepoMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillRepoMatcher.swift; sourceTree = "<group>"; };
+		8A654E79D50BBE4C77272D24 /* InstallAgentDefaultsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallAgentDefaultsTests.swift; sourceTree = "<group>"; };
 		8CF5294E067B116950A6BE19 /* SettingsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViews.swift; sourceTree = "<group>"; };
 		90D53267737A832D8981E41D /* SkillHistorySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillHistorySheet.swift; sourceTree = "<group>"; };
 		9226CAD6CBFF075AD05EE860 /* PreviewSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewSamples.swift; sourceTree = "<group>"; };
@@ -168,6 +170,7 @@
 				779EB4C2C880D0E5DA00E179 /* FilterHistoryTests.swift */,
 				94ABBE1EAC4860944D30455A /* GitTrackingTests.swift */,
 				B8B656A51AA179115B1AFEDA /* HermesSkillFoldersTests.swift */,
+				8A654E79D50BBE4C77272D24 /* InstallAgentDefaultsTests.swift */,
 				27B42062D6E02FCD192035D0 /* LogoMarkTests.swift */,
 				3278C644830B247E95457EEA /* OffMainThreadTests.swift */,
 				E7E3E0DA2593376E31CDCB53 /* ParsingTests.swift */,
@@ -380,6 +383,7 @@
 				3F2BBE590E2DB0A73B422E3D /* FilterHistoryTests.swift in Sources */,
 				7DAAD0AF2D62817F3510411E /* GitTrackingTests.swift in Sources */,
 				519FE2CABD7716844A6A3225 /* HermesSkillFoldersTests.swift in Sources */,
+				13CCDC64777F122E7822AB1B /* InstallAgentDefaultsTests.swift in Sources */,
 				D0A62F10E8F8D02B034A29F3 /* LogoMarkTests.swift in Sources */,
 				0966827E14315D98A1F32AED /* OffMainThreadTests.swift in Sources */,
 				4BB40367A1DDEDCC42CE9B3E /* ParsingTests.swift in Sources */,
@@ -695,7 +699,7 @@
 			repositoryURL = "https://github.com/portseif/bliss-ui.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.5.0;
+				minimumVersion = 2.7.2;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

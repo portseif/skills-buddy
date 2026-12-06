@@ -90,22 +90,36 @@ struct InstallSkillSheet: View {
     // MARK: - Agents
 
     private var agentPicker: some View {
-        FormField("Install for", hint: "The agents that get these skills. Others are left alone.") {
-            FlowLayout(spacing: Spacing.xs) {
-                ForEach(library.installableAgents) { agent in
-                    let isSelected = selectedAgentKeys.contains(agent.key)
-                    Button {
-                        if isSelected { selectedAgentKeys.remove(agent.key) } else { selectedAgentKeys.insert(agent.key) }
-                    } label: {
-                        HStack(spacing: Spacing.xs) {
-                            CheckboxGlyph(isOn: isSelected)
-                            Text(LocalizedStringKey.verbatim(agent.displayName))
-                                .font(Typography.bodySmall)
-                        }
-                    }
-                    .buttonStyle(OutlineButtonStyle(compact: true))
-                    .accessibilityAddTraits(isSelected ? [.isSelected] : [])
-                }
+        let agents = library.installableAgents
+        let displayNames = Dictionary(uniqueKeysWithValues: agents.map { ($0.key, $0.displayName) })
+        let hasSharedFolders = Set(agents.compactMap(\.globalSkillsPath)).count < agents.count(where: { $0.globalSkillsPath != nil })
+
+        return FormField(
+            "Install for",
+            hint: hasSharedFolders
+                ? "Remembered for your next install. Agents that share a skills folder are picked together."
+                : "Remembered for your next install."
+        ) {
+            // Bound to the state itself, not a computed binding: the open menu
+            // is hosted once and only refreshes through a real state binding.
+            MultiSelectPicker(
+                "Install for",
+                selection: $selectedAgentKeys,
+                options: agents.map(\.key),
+                optionTitle: { displayNames[$0] ?? $0 },
+                placeholder: "Choose agents",
+                showsTitle: false,
+                showsSelectAll: true,
+                fillsWidth: true
+            )
+            // Picking or dropping an agent does the same to the agents that read
+            // its skills folder: the CLI can't give the skill to one and not the
+            // others. The second pass finds nothing left to change.
+            .onChange(of: selectedAgentKeys) { oldKeys, newKeys in
+                let linkedKeys = newKeys
+                    .union(SkillLibrary.withFolderMates(newKeys.subtracting(oldKeys), among: agents))
+                    .subtracting(SkillLibrary.withFolderMates(oldKeys.subtracting(newKeys), among: agents))
+                if linkedKeys != newKeys { selectedAgentKeys = linkedKeys }
             }
         }
     }
