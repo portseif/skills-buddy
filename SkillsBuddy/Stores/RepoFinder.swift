@@ -33,7 +33,8 @@ final class RepoFinder {
     private static let concurrentSkills = 3
 
     /// Skills a repository can be found for: installed for an agent, with no source.
-    static func isEligible(_ skill: Skill) -> Bool {
+    /// Nonisolated so views can pass it to `filter`, which takes a plain function.
+    nonisolated static func isEligible(_ skill: Skill) -> Bool {
         skill.sourceKind == .local && skill.repository == nil && !skill.agents.isEmpty
     }
 
@@ -65,15 +66,20 @@ final class RepoFinder {
             }
             await withTaskGroup(of: (Skill.ID, Status).self) { group in
                 var queue = pending[...]
-                func startNext() {
-                    guard let skill = queue.popFirst() else { return }
-                    statuses[skill.id] = .searching
-                    group.addTask { (skill.id, await Self.find(skill, with: matcher)) }
-                }
-                for _ in 0..<Self.concurrentSkills { startNext() }
-                while let (skillID, status) = await group.next() {
+                var searchingCount = 0
+                // Inline rather than a nested function: the group's body runs on
+                // the main actor, but a nested function is inferred nonisolated
+                // and can't write `statuses`.
+                while true {
+                    // Keep `concurrentSkills` going; once stopped, start no more.
+                    while searchingCount < Self.concurrentSkills, !Task.isCancelled, let skill = queue.popFirst() {
+                        statuses[skill.id] = .searching
+                        group.addTask { (skill.id, await Self.find(skill, with: matcher)) }
+                        searchingCount += 1
+                    }
+                    guard let (skillID, status) = await group.next() else { break }
+                    searchingCount -= 1
                     statuses[skillID] = status
-                    if !Task.isCancelled { startNext() }
                 }
             }
             // Stopped part way: the rest go back to waiting.
